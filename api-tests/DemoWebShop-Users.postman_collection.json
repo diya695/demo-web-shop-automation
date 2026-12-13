@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "DemoWebShop - JSONPlaceholder Users API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET all users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const users = pm.response.json();",
+              "pm.test('Response is a non-empty array', () => { pm.expect(users).to.be.an('array').that.is.not.empty; });",
+              "pm.test('Response contains user information', () => {",
+              "  users.forEach(u => { pm.expect(u).to.include.keys('username', 'phone', 'address', 'company'); });",
+              "});",
+              "pm.test('Each user has id, name and email', () => {",
+              "  users.forEach(u => {",
+              "    pm.expect(u).to.have.property('id');",
+              "    pm.expect(u).to.have.property('name').that.is.a('string').and.is.not.empty;",
+              "    pm.expect(u).to.have.property('email').that.is.a('string').and.is.not.empty;",
+              "  });",
+              "});",
+              "// Step 2: pick any one user and save the ID",
+              "const picked = users[Math.floor(Math.random() * users.length)];",
+              "pm.collectionVariables.set('userId', picked.id);",
+              "pm.collectionVariables.set('originalUser', JSON.stringify(picked));",
+              "console.log('Selected user id: ' + picked.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET user by saved ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returned id matches saved userId', () => {",
+              "  pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('userId')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. PUT update user (name, email, company.name)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Dynamic data for the update. Only name, email and company.name are changed;",
+              "// the rest of the user object is sent unchanged so phone etc. stay in the response.",
+              "const user = JSON.parse(pm.collectionVariables.get('originalUser'));",
+              "const name = pm.variables.replaceIn('{{$randomFullName}}');",
+              "const email = pm.variables.replaceIn('{{$randomEmail}}');",
+              "const companyName = pm.variables.replaceIn('{{$randomCompanyName}}');",
+              "user.name = name; user.email = email; user.company.name = companyName;",
+              "pm.collectionVariables.set('updatedName', name);",
+              "pm.collectionVariables.set('updatedEmail', email);",
+              "pm.collectionVariables.set('updatedCompany', companyName);",
+              "pm.collectionVariables.set('putBody', JSON.stringify(user));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Returned id equals the stored userId', () => {",
+              "  pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('userId')));",
+              "});",
+              "pm.test('Phone is not empty', () => { pm.expect(body.phone).to.be.a('string').and.not.empty; });",
+              "pm.test('Returned name matches updated name', () => {",
+              "  pm.expect(body.name).to.eql(pm.collectionVariables.get('updatedName'));",
+              "});",
+              "pm.test('Returned email and company.name match updated values', () => {",
+              "  pm.expect(body.email).to.eql(pm.collectionVariables.get('updatedEmail'));",
+              "  pm.expect(body.company.name).to.eql(pm.collectionVariables.get('updatedCompany'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{putBody}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ]
+        }
+      }
+    }
+  ]
+}

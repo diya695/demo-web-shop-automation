@@ -1,0 +1,27 @@
+{
+  "name": "demo-web-shop-automation",
+  "version": "1.0.0",
+  "description": "Playwright (POM) UI tests + Postman/Newman API tests for Demo Web Shop",
+  "scripts": {
+    "install:browsers": "playwright install chromium",
+    "test:q1": "node scripts/run-ui.js tests/q1-invalid-login.spec.ts",
+    "test:q2": "node scripts/run-ui.js tests/q2-register-add-to-cart.spec.ts",
+    "test:q3": "node scripts/run-ui.js tests/q3-search-checkout-e2e.spec.ts",
+    "test:ui": "node scripts/run-ui.js",
+    "test:api": "node scripts/run-api.js",
+    "test:all": "node scripts/run-all.js",
+    "report:ui:open": "allure open allure-report/ui",
+    "report:api:open": "allure open allure-report/api",
+    "report:html:open": "playwright show-report playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^20.0.0",
+    "allure-commandline": "^2.30.0",
+    "allure-playwright": "^3.0.0",
+    "newman": "^6.2.0",
+    "newman-reporter-allure": "latest",
+    "newman-reporter-htmlextra": "^1.23.1",
+    "typescript": "^5.4.0"
+  }
+}
